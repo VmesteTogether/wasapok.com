@@ -2,77 +2,130 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ARE MY POKÉMON GOOD? — Team Inspection Bureau</title>
-<meta name="description" content="Submit your Pokémon party for inspection. Type coverage, defensive audit, role analysis — stamped verdict included.">
+<meta name="description" content="Submit your Pokémon party for inspection. Stand them in a 3D field spot, audit type coverage, defenses and roles — stamped verdict included.">
+<meta name="theme-color" content="#0b1020">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Special+Elite&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,800&family=Share+Tech+Mono&family=Special+Elite&family=Archivo+Black&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128203;</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230b1020' stroke='%2346e0c8' stroke-width='8'/><path d='M28 52l15 15 30-34' fill='none' stroke='%23ffd23a' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
 </head>
-<body>
+<body data-mode="mixed" data-env="oasis" data-time="dusk" data-fx="modern" data-dim="3d">
 
-<canvas id="envCanvas" aria-hidden="true"></canvas>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="fxOverlay" aria-hidden="true"></div>
 
-<header class="bureau">
-  <div class="bureau-top">
-    <span class="crest">◆</span>
-    <span class="dept">ORRE REGION &middot; DEPARTMENT OF TEAM INSPECTION</span>
-    <span class="crest">◆</span>
-  </div>
-  <h1>ARE MY POKÉMON GOOD?</h1>
-  <div class="docmeta">
-    FORM TR-6 &mdash; PARTY AUDIT &nbsp;&middot;&nbsp; <span id="docdate"></span> &nbsp;&middot;&nbsp; DOSSIER Nº <span id="docno"></span>
-  </div>
+<header class="top">
+  <div class="top-kicker"><span class="crest"></span>FIELD BUREAU OF TEAM INSPECTION<span class="crest"></span></div>
+  <h1><span>ARE MY</span> <span class="h1-pop">POKÉMON</span> <span>GOOD?</span></h1>
+  <div class="docmeta">FORM TR-6 · PARTY AUDIT · <span id="docdate"></span> · DOSSIER Nº <span id="docno"></span></div>
 </header>
 
+<nav class="deck" aria-label="Display controls">
+  <div class="deck-group" role="group" aria-label="View mode">
+    <span class="deck-label">VIEW</span>
+    <div class="seg">
+      <button data-set="mode" data-val="input">INPUT</button>
+      <button data-set="mode" data-val="mixed">MIXED</button>
+      <button data-set="mode" data-val="party">PARTY</button>
+    </div>
+  </div>
+  <div class="deck-group" role="group" aria-label="Field spot">
+    <span class="deck-label">FIELD SPOT</span>
+    <div class="seg wrap3">
+      <button data-set="env" data-val="rock">ROCK</button>
+      <button data-set="env" data-val="oasis">OASIS</button>
+      <button data-set="env" data-val="cave">CAVE</button>
+      <button data-set="env" data-val="frost">FROST</button>
+      <button data-set="env" data-val="grove">GROVE</button>
+      <button data-set="env" data-val="tide">TIDE</button>
+    </div>
+  </div>
+  <div class="deck-group" role="group" aria-label="Time of day">
+    <span class="deck-label">HOUR</span>
+    <div class="seg">
+      <button data-set="time" data-val="day">DAY</button>
+      <button data-set="time" data-val="dusk">DUSK</button>
+      <button data-set="time" data-val="night">NIGHT</button>
+    </div>
+  </div>
+  <div class="deck-group" role="group" aria-label="Rendering era">
+    <span class="deck-label">ERA</span>
+    <div class="seg">
+      <button data-set="fx" data-val="modern">MODERN</button>
+      <button data-set="fx" data-val="gc">GAMECUBE</button>
+      <button data-set="fx" data-val="ps1">PS1</button>
+    </div>
+  </div>
+  <div class="deck-group">
+    <label class="deck-label" for="styleSel">SPRITES</label>
+    <select id="styleSel" class="deck-select"></select>
+  </div>
+  <div class="deck-group">
+    <button id="muteBtn" class="deck-icon" title="Toggle sound" aria-pressed="false">♪ ON</button>
+  </div>
+</nav>
+
 <main>
-  <section class="mode-toggle" aria-label="View mode">
-    <button id="modeInputBtn" class="mode-btn">INPUT MODE</button>
-    <button id="modeMixedBtn" class="mode-btn active">MIXED MODE</button>
-    <button id="modePartyBtn" class="mode-btn">PARTY MODE</button>
-  </section>
-
-  <section class="env-picker" aria-label="Field venue">
-    <span class="env-label">FIELD VENUE:</span>
-    <button class="env-btn" data-env="oasis">OASIS</button>
-    <button class="env-btn" data-env="cave">CAVE</button>
-    <button class="env-btn" data-env="rock">ROCK</button>
-  </section>
-
-  <section class="desk-label">
-    <span class="desk-label-text">SUBMIT PARTY MEMBERS FOR PROCESSING — SIX (6) SLOTS PROVIDED</span>
-  </section>
+  <div class="desk-label" id="deskLabel">SUBMIT PARTY MEMBERS FOR PROCESSING — SIX (6) SLOTS PROVIDED · PRESS <kbd>/</kbd> TO FILE</div>
 
   <div id="workspace" class="workspace">
     <section id="party" class="desk" aria-label="Your party"></section>
 
-    <section id="partyScene" class="party-scene" hidden aria-label="Party portrait">
-      <div class="stage">
-        <div class="platform"></div>
-        <div id="stageSprites" class="stage-sprites"></div>
+    <section id="partyScene" class="party-scene" aria-label="Field view">
+      <div class="stage-frame">
+        <div class="stage-hud">
+          <span class="hud-rec"></span><span id="hudSpot">OASIS · DUSK</span>
+          <span class="hud-right" id="hudHint">DRAG TO ARRANGE · TAP TO CALL</span>
+        </div>
+        <div id="stage2d" class="stage">
+          <div class="platform"><i></i></div>
+          <div id="stageSprites" class="stage-sprites"></div>
+        </div>
+        <div id="stage3d" class="stage3d" hidden>
+          <div class="stage3d-load" id="stage3dLoad">WARPING TO FIELD SPOT…</div>
+        </div>
+        <div id="readout" class="readout">▶ AWAITING FIELD LINK — tap a party member</div>
       </div>
       <div class="scene-controls">
-        <button id="sceneReportBtn" class="foot-btn">SHOW INSPECTION REPORT</button>
+        <div class="seg small">
+          <button data-set="dim" data-val="2d">2D</button>
+          <button data-set="dim" data-val="3d">3D</button>
+        </div>
+        <label class="ctl-label">FORMATION
+          <select id="formSel" class="deck-select">
+            <option value="huddle">HUDDLE</option>
+            <option value="line">LINE-UP</option>
+            <option value="vee">VANGUARD</option>
+            <option value="ring">CIRCLE</option>
+          </select>
+        </label>
+        <button id="rollBtn" class="btn">ROLL CALL</button>
+        <button id="spinBtn" class="btn only3d" aria-pressed="true">AUTO-ORBIT</button>
+        <button id="photoBtn" class="btn only3d">SNAPSHOT</button>
+        <button id="sceneReportBtn" class="btn">SHOW REPORT</button>
       </div>
     </section>
   </div>
 
   <section id="report" class="report" aria-label="Inspection report">
-    <div class="report-head">
-      <span class="report-head-line"></span>
-      <span class="report-head-text">INSPECTION REPORT</span>
-      <span class="report-head-line"></span>
-    </div>
+    <div class="report-head"><span></span><b>INSPECTION REPORT</b><span></span></div>
 
     <div id="emptyNotice" class="empty-notice">
       <div class="empty-stamp">AWAITING SUBMISSION</div>
-      <p class="empty-sub">No party members on file. Place a Pokémon in a slot above to begin the audit.</p>
+      <p class="empty-sub">No party members on file. Place a Pokémon in a slot above to begin the audit — or let the bureau draft one for you.</p>
+      <button class="btn" id="emptyRandom">DRAFT A RANDOM PARTY</button>
     </div>
 
     <div id="reportBody" hidden>
-
       <div class="sec" id="defenseSec">
         <h2 class="sec-title"><span class="sec-no">SEC. 1</span> DEFENSIVE AUDIT</h2>
         <p class="sec-note">Incoming damage by attacking type. Red entries are liabilities; green entries are assets.</p>
@@ -95,11 +148,20 @@
         <div id="roleStamps" class="stamp-row"></div>
       </div>
 
+      <div class="sec" id="profileSec">
+        <h2 class="sec-title"><span class="sec-no">SEC. 4</span> FIELD PROFILE</h2>
+        <p class="sec-note">The party's combined stat shape, and who moves first.</p>
+        <div class="profile">
+          <div id="teamHex" class="team-hex"></div>
+          <div id="speedLadder" class="speed-ladder"></div>
+        </div>
+      </div>
+
       <div class="sec" id="verdictSec">
-        <h2 class="sec-title"><span class="sec-no">SEC. 4</span> FINAL DETERMINATION</h2>
+        <h2 class="sec-title"><span class="sec-no">SEC. 5</span> FINAL DETERMINATION</h2>
         <div class="verdict-area">
           <div class="score-block">
-            <div class="score-dial"><span id="scoreNum">—</span><span class="score-outof">/100</span></div>
+            <div class="score-dial" id="scoreDial"><span id="scoreNum">—</span><span class="score-outof">/100</span></div>
             <div id="scoreNotes" class="score-notes"></div>
           </div>
           <div id="verdictStamp" class="verdict-stamp"></div>
@@ -107,25 +169,18 @@
       </div>
 
       <div class="sec" id="recsSec">
-        <h2 class="sec-title"><span class="sec-no">SEC. 5</span> RECRUITMENT ADVISORY</h2>
+        <h2 class="sec-title"><span class="sec-no">SEC. 6</span> RECRUITMENT ADVISORY</h2>
         <p class="sec-note" id="recsNote"></p>
         <div class="rec-filters" aria-label="Recruitment criteria">
           <span class="rec-filters-label">SPECIFY CRITERIA:</span>
-          <label>TYPE
-            <select id="recTypeSel"></select>
-          </label>
-          <label>DUTY
-            <select id="recRoleSel"></select>
-          </label>
-          <label>GEN
-            <select id="recGenSel"></select>
-          </label>
-          <button id="recFilterClear" class="rec-filter-clear" hidden>✕ CLEAR ALL</button>
+          <select id="recTypeSel" class="deck-select" aria-label="Add type"></select>
+          <select id="recRoleSel" class="deck-select" aria-label="Add duty"></select>
+          <select id="recGenSel" class="deck-select" aria-label="Add generation"></select>
+          <button id="recFilterClear" class="btn tiny" hidden>✕ CLEAR ALL</button>
           <div id="recChips" class="rec-chips"></div>
         </div>
         <div id="recsList" class="recs-list"></div>
       </div>
-
     </div>
   </section>
 </main>
@@ -137,18 +192,48 @@
       <span class="chart-title">FIELD REFERENCE — TYPE EFFECTIVENESS</span>
       <button id="chartClose" class="chart-close" title="Close reference">✕</button>
     </div>
-    <p class="chart-sub">rows attack &middot; columns defend &middot; blank = 1×</p>
+    <p class="chart-sub">rows attack · columns defend · blank = 1×</p>
     <div class="chart-scroll"><table id="chartTable" class="chart-table"></table></div>
   </div>
 </aside>
 
 <footer class="foot">
-  <button id="shareBtn" class="foot-btn" title="Copy a link to this exact party">COPY PARTY LINK</button>
-  <button id="clearBtn" class="foot-btn danger" title="Clear all six slots">SHRED DOSSIER</button>
-  <div class="foot-line">inspections conducted without appointment &middot; glory to your team</div>
+  <div class="foot-btns">
+    <button id="shareBtn" class="btn" title="Copy a link to this exact party">COPY PARTY LINK</button>
+    <button id="ioBtn" class="btn" title="Paste a team in, or copy this one out">IMPORT / EXPORT</button>
+    <button id="randomBtn" class="btn" title="Fill the party at random">RANDOM PARTY</button>
+    <button id="cardBtn" class="btn" title="Save the party as an image">TRAINER CARD</button>
+    <button id="clearBtn" class="btn danger" title="Clear all six slots">SHRED DOSSIER</button>
+  </div>
+  <div class="foot-line">inspections conducted without appointment · glory to your team</div>
+  <div class="foot-fine">Unofficial fan project. Pokémon and its characters are © Nintendo / Creatures Inc. / GAME FREAK inc. Sprites served by the PokéAPI sprite archive.</div>
 </footer>
 
+<dialog id="ioDlg" class="dlg">
+  <h3>IMPORT / EXPORT PARTY</h3>
+  <p>One Pokémon per line — plain names or a pasted Showdown team both work.</p>
+  <textarea id="ioText" rows="9" spellcheck="false"></textarea>
+  <div class="dlg-row">
+    <button class="btn" id="ioImport">IMPORT</button>
+    <button class="btn" id="ioCopy">COPY TEXT</button>
+    <button class="btn" id="ioClose">CLOSE</button>
+  </div>
+  <div id="ioMsg" class="dlg-msg"></div>
+</dialog>
+
+<dialog id="cardDlg" class="dlg wide">
+  <h3>TRAINER CARD</h3>
+  <label class="ctl-label">TRAINER <input id="trainerName" class="deck-select" maxlength="14" placeholder="your name"></label>
+  <canvas id="cardCanvas" width="1000" height="560"></canvas>
+  <div class="dlg-row">
+    <button class="btn" id="cardSave">SAVE PNG</button>
+    <button class="btn" id="cardClose">CLOSE</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script src="app.js"></script>
-<script src="environments.js"></script>
+<script src="backdrop.js"></script>
 </body>
 </html>
