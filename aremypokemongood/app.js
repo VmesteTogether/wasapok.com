@@ -73,7 +73,7 @@ const LS = {
 };
 const OPTIONS = {
   mode: ["mixed","input","party"],
-  env:  ["oasis","rock","cave","frost","grove","tide"],
+  env:  ["oasis","rock","cave","frost","grove","tide","ember","marsh","ruins","neon"],
   time: ["dusk","day","night"],
   fx:   ["modern","gc","ps1"],
   dim:  ["3d","2d"],
@@ -884,7 +884,7 @@ function renderAll() {
 
 // ---------------------------------------------------------------- view mode / stage plumbing
 const reportOpen = { input: true, mixed: true, party: false };
-const VENUE_NAMES = { rock:"ROCK", oasis:"OASIS", cave:"CAVE", frost:"FROST", grove:"GROVE", tide:"TIDE" };
+const VENUE_NAMES = { rock:"ROCK", oasis:"OASIS", cave:"CAVE", frost:"FROST", grove:"GROVE", tide:"TIDE", ember:"EMBER", marsh:"MARSH", ruins:"RUINS", neon:"NEON" };
 let stage3dMod = null, stage3dFailed = false;
 
 function applyMode() {
@@ -942,6 +942,19 @@ $("spinBtn").addEventListener("click", e => {
   emit("spin", onNow);
 });
 $("photoBtn").addEventListener("click", () => emit("photo"));
+// EXPAND: the field takes over the whole window
+function setMax(on) {
+  $("partyScene").classList.toggle("max", on);
+  document.body.classList.toggle("stage-max", on);
+  $("maxBtn").textContent = on ? "SHRINK" : "EXPAND";
+  $("maxBtn").setAttribute("aria-pressed", String(on));
+  fitMax();
+}
+function fitMax() { $("partyScene").style.setProperty("--deck-h", document.querySelector(".deck").offsetHeight + "px"); }
+addEventListener("resize", () => { if (isMax()) fitMax(); });
+const isMax = () => $("partyScene").classList.contains("max");
+$("maxBtn").addEventListener("click", () => setMax(!isMax()));
+on("mode", () => { if (state.mode === "input") setMax(false); });
 
 const muteBtn = $("muteBtn");
 function syncMute() { muteBtn.textContent = state.mute ? "♪ OFF" : "♪ ON"; muteBtn.setAttribute("aria-pressed", String(state.mute)); }
@@ -1182,15 +1195,17 @@ $("docno").textContent = String(Math.abs((LS.get(STORE_KEY, "seed")).split("")
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && chartOpen) { setChart(false); return; }
+  if (e.key === "Escape" && isMax() && !document.querySelector("dialog[open]")) { setMax(false); return; }
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "/") {
-    e.preventDefault();
+    e.preventDefault(); setMax(false);
     if (state.mode === "party") setState("mode", "mixed");
     const inp = partyEl.querySelector(".slot-input");
     if (inp) { inp.focus(); inp.scrollIntoView({ block: "center", behavior: "smooth" }); } else toast("ALL SIX SLOTS ARE FILLED");
   } else if (e.key === "t" || e.key === "T") setChart(!chartOpen);
   else if (e.key === "r" || e.key === "R") rollCall();
+  else if ((e.key === "f" || e.key === "F") && state.mode !== "input") setMax(!isMax());
 });
 
 // ---------------------------------------------------------------- public surface for the backdrop + 3D field
